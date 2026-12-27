@@ -59,8 +59,12 @@ The source is described in [jagmahjongg/README.md](jagmahjongg/README.md). `docs
 
 ## How it was made
 
-JagJongg was made in one evening in December 2026 by Scott Dowdle (game layout, feature set, play testing and bug finding, wrangling of
-Claude) and Claude, an AI by Anthropic (program, music, sounds and turtle).
+In one evening and night in December 2026, as a conversation between a person and an AI.
+
+- **Scott Dowdle** had the idea, decided on the features and the look, play-tested it on a MiSTer along the way, found bugs that automated
+  tests missed, and said when it was done.
+- **Claude**, an AI by Anthropic, did all of the coding (C and jc), the music and sound effects, the turtle and logo, the conversion of the
+  tiles, the automated testing in the emulator, the manual and the demo video.
 
 ## Thanks
 
