@@ -17,6 +17,12 @@ Mahjongg solitaire for the **Atari Jaguar**, modeled after [KMahjongg](https://a
 | ![A game](media/screens/board.png) | ![The boards](media/screens/layouts.png) |
 | ![Imperial Jade tiles](media/screens/tiles-3.png) | ![Two players](media/screens/two-players.png) |
 
+## Watch it
+
+[![Demo video: 3 minutes 24 seconds of gameplay](docs/img/demo-video.jpg)](https://www.youtube.com/watch?v=PL1pukjFc78)
+
+The [demo video on YouTube](https://www.youtube.com/watch?v=PL1pukjFc78) shows all features in 3 minutes and 24 seconds.
+
 ## Play it
 
 Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge image of 4 MB, and use it with

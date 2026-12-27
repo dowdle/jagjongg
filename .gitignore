@@ -5,4 +5,5 @@ __pycache__/
 docs/img/*
 !docs/img/logo.png
 !docs/img/turtle.png
+!docs/img/demo-video.jpg
 docs/*.html
