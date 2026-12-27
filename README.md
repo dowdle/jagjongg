@@ -38,7 +38,9 @@ Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge ima
 - a MiSTer with the Jaguar core, or
 - an emulator that takes 4 MB cartridges.
 
-It was play-tested on a MiSTer and with automatic tests in an emulator. **Reports from real Jaguars are very welcome.**
+It was play-tested on a MiSTer and with automatic tests in an emulator.
+High scores, tile set and board layout were confirmed to survive switching the MiSTer off and on.
+**Reports from real Jaguars are very welcome.**
 
 For the mouse on a MiSTer, set Port 1 or Port 2 to "Mouse" in the core's menu. Open that menu once before switching off: that is when
 the MiSTer writes the saved scores to its card.
