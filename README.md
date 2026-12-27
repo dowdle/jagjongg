@@ -4,6 +4,9 @@
 
 Mahjongg solitaire for the **Atari Jaguar**, modeled after [KMahjongg](https://apps.kde.org/kmahjongg/) of the KDE project.
 
+**Download:** [JagJongg 1.0](https://github.com/dowdle/jagjongg/releases/tag/v1.0), the finished game, or
+[all 17 earlier builds](https://github.com/dowdle/jagjongg/releases/tag/development-builds), to see how it developed from the first test on.
+
 - 71 boards, all on one screen, with a magnifier. Every deal can be won.
 - Hints, undo, mixing, a pause, and the board seen from all four corners
 - High scores for each board, saved in the cartridge
