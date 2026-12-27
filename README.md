@@ -23,6 +23,10 @@ Mahjongg solitaire for the **Atari Jaguar**, modeled after [KMahjongg](https://a
 
 The [demo video on YouTube](https://www.youtube.com/watch?v=PL1pukjFc78) shows all features in 3 minutes and 24 seconds.
 
+[![The making of JagJongg: test 1 next to version 1.0](docs/img/making-of-video.jpg)](https://www.youtube.com/watch?v=p6TgwgagdJc)
+
+[How JagJongg was made](https://www.youtube.com/watch?v=p6TgwgagdJc) tells the whole story in 15 minutes and 41 seconds, including what went wrong.
+
 ## Play it
 
 Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge image of 4 MB, and use it with
@@ -64,7 +68,7 @@ In one evening and night in December 2026, as a conversation between a person an
 - **Scott Dowdle** had the idea, decided on the features and the look, play-tested it on a MiSTer along the way, found bugs that automated
   tests missed, and said when it was done.
 - **Claude**, an AI by Anthropic, did all of the coding (C and jc), the music and sound effects, the turtle and logo, the conversion of the
-  tiles, the automated testing in the emulator, the manual and the demo video.
+  tiles, the automated testing in the emulator, the manual and both videos.
 
 ## Thanks
 
