@@ -1,0 +1,70 @@
+<p align="center"><img src="docs/img/logo.png" width="520" alt="JagJongg"><br><img src="docs/img/turtle.png" width="360" alt="A turtle with a mahjongg board on its back"></p>
+
+# JagJongg
+
+Mahjongg solitaire for the **Atari Jaguar**, modeled after [KMahjongg](https://apps.kde.org/kmahjongg/) of the KDE project.
+
+- 71 boards, all on one screen, with a magnifier. Every deal can be won.
+- Hints, undo, mixing, a pause, and the board seen from all four corners
+- High scores for each board, saved in the cartridge
+- A game for two, against the clock
+- A tutorial of seven lessons that you play
+- Four tile sets, 21 backgrounds, four tunes
+- Controller or Atari ST mouse
+
+| | |
+|---|---|
+| ![A game](media/screens/board.png) | ![The boards](media/screens/layouts.png) |
+| ![Imperial Jade tiles](media/screens/tiles-3.png) | ![Two players](media/screens/two-players.png) |
+
+## Play it
+
+Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge image of 4 MB, and use it with
+
+- a real Jaguar and a flash cartridge that takes 4 MB games, such as the GameDrive,
+- a MiSTer with the Jaguar core, or
+- an emulator that takes 4 MB cartridges.
+
+It was play-tested on a MiSTer and with automatic tests in an emulator. **Reports from real Jaguars are very welcome.**
+
+For the mouse on a MiSTer, set Port 1 or Port 2 to "Mouse" in the core's menu. Open that menu once before switching off: that is when
+the MiSTer writes the saved scores to its card.
+
+## Documentation
+
+- [Instructions](release/jagjongg-instructions.pdf)
+- [Game manual](release/jagjongg-manual.pdf), a booklet in the style of the 1990s
+- [The manual to print and fold](release/jagjongg-manual-print-and-fold.pdf): letter paper, both sides, flip on the short edge, 100 %
+
+## Found a bug?
+
+Please open an [issue](../../issues) and tell us what you did, what happened, and what you play on (Jaguar and cartridge, MiSTer, or which
+emulator). A photo or screenshot helps a lot.
+
+## Build it
+
+You need Python 3 and Budfolk's Jaguar tools (<https://atari-jaguar.com/>), unpacked to `sdk/jaguar-tools`, or anywhere else with the
+variable `JAGTOOLS` pointing there. Then:
+
+    cd jagmahjongg
+    sh build.sh cart        # makes build/jagjongg.j64
+
+The source is described in [jagmahjongg/README.md](jagmahjongg/README.md). `docs/` has the scripts that make the PDFs.
+
+## How it was made
+
+JagJongg was made in one evening in December 2026 by Scott Dowdle (game layout, feature set, play testing and bug finding, wrangling of
+Claude) and Claude, an AI by Anthropic (program, music, sounds and turtle).
+
+## Thanks
+
+- **KMahjongg** by the KDE Games team: game design, boards and tiles. Mathias Mueller, Mauricio Piacentini, Christian Krippendorf,
+  alchark and others; tiles by Raquel Ravanini, Robert Buchholz, James L. Hammons and Eugene Trounev
+- **Shanghai**, published by Activision, for the idea of the game for two
+- **Budfolk** for the Jaguar compilers, linker and emulator, with Moira, libco, Dear ImGui and SDL
+- Inkscape, Pillow, Python and the MiSTer project
+
+## License
+
+GNU General Public License, version 2 or (at your option) any later version; see [COPYING](COPYING). No warranty. This is a hobby project,
+not made, licensed or endorsed by Atari, KDE or Activision. Atari and Jaguar are trademarks of their owner.

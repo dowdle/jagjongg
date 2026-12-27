@@ -1,0 +1,8 @@
+/sdk/
+/shots/
+build/
+__pycache__/
+docs/img/*
+!docs/img/logo.png
+!docs/img/turtle.png
+docs/*.html
