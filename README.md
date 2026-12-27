@@ -40,6 +40,11 @@ It was play-tested on a MiSTer and with automatic tests in an emulator. **Report
 For the mouse on a MiSTer, set Port 1 or Port 2 to "Mouse" in the core's menu. Open that menu once before switching off: that is when
 the MiSTer writes the saved scores to its card.
 
+### Earlier builds
+
+Want to see how the game developed? All 17 [development builds](https://github.com/dowdle/jagjongg/releases/tag/development-builds), from
+the first test to the last release candidate, can be downloaded, with a list of what was new in each and which bugs it had.
+
 ## Documentation
 
 - [Instructions](release/jagjongg-instructions.pdf)
