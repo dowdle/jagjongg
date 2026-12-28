@@ -44,8 +44,9 @@ the tile set and board layout.
 A mouse adapter on a real Jaguar has not been tried yet. **Reports from other real Jaguars are very welcome**, above all with a mouse.
 
 No mouse? The controller is very fast. A tap on the D-pad moves the pointer by a pixel or two, holding it speeds the pointer up within a
-moment, and `*` and `#` jump straight to the previous or next free tile. Once you have learned the movement, picking exactly the
-right tile is a snap: on the real Jaguar, the author cleared a board faster with the controller than before with a mouse.
+moment. `*` jumps straight to the previous free tile, `#` to the next one. Press them one at a time: both together
+go back to the title screen and give up the running game without asking. Once you have learned the movement, picking exactly the right tile
+is a snap: on the real Jaguar, the author cleared a board faster with the controller than before with a mouse.
 
 For the mouse on a MiSTer, set Port 1 or Port 2 to "Mouse" in the core's menu. Open that menu once before switching off: that is when
 the MiSTer writes the saved scores to its card.
