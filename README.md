@@ -38,9 +38,14 @@ Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge ima
 - a MiSTer with the Jaguar core, or
 - an emulator that takes 4 MB cartridges.
 
-It was play-tested on a MiSTer and with automatic tests in an emulator.
-High scores, tile set and board layout were confirmed to survive switching the MiSTer off and on.
-**Reports from real Jaguars are very welcome.**
+It was play-tested on a real Jaguar with the controller, on a MiSTer, and with automatic tests in an emulator.
+High scores were confirmed to survive switching the power off and on, on both the Jaguar and the MiSTer; on the MiSTer, so were
+the tile set and board layout.
+A mouse adapter on a real Jaguar has not been tried yet. **Reports from other real Jaguars are very welcome**, above all with a mouse.
+
+No mouse? The controller is very fast. A tap on the D-pad moves the pointer by a pixel or two, holding it speeds the pointer up within a
+moment, and `*` and `#` jump straight to the previous or next free tile. Once you have learned the movement, picking exactly the
+right tile is a snap: on the real Jaguar, the author cleared a board faster with the controller than before with a mouse.
 
 For the mouse on a MiSTer, set Port 1 or Port 2 to "Mouse" in the core's menu. Open that menu once before switching off: that is when
 the MiSTer writes the saved scores to its card.
