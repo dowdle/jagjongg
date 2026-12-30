@@ -67,8 +67,6 @@ the first test to the last release candidate, can be downloaded, with a list of 
 
 ## Documentation
 
-The instructions and the manual were written for version 1.0; the game is played the same way.
-
 - [Instructions](release/jagjongg-instructions.pdf)
 - [Game manual](release/jagjongg-manual.pdf), a booklet in the style of the 1990s
 - [The manual to print and fold](release/jagjongg-manual-print-and-fold.pdf): letter paper, both sides, flip on the short edge, 100 %
