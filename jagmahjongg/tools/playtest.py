@@ -959,5 +959,7 @@ if __name__ == '__main__':
         globals()[names[0]](Jag(*(['--super'] if names[0] in ('win', 'show', 'clock', 'duel', 'looks', 'layouts', 'tutorial', 'menus', 'views', 'reset', 'flow', 'highscores', 'grounds', 'demo', 'demokeys', 'others0', 'others1', 'others2', 'others3', 'sets', 'tunes') else [])))   # faster, timing not exact
     else:
         SHOTS.mkdir(exist_ok=True)
+        if hasattr(os, 'sched_setaffinity'):         # all tests together on 12 threads at most
+            os.sched_setaffinity(0, sorted(os.sched_getaffinity(0))[:12])
         ps = [subprocess.Popen([sys.executable, __file__, n]) for n in names]
         sys.exit(max(p.wait() for p in ps))

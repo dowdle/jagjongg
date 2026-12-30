@@ -17,5 +17,6 @@ int  score_of(int l, uint32_t seconds, uint32_t cheats);
 int  worst(int l);                    /* place of the lowest score of a layout, -1 = it has none */
 int  rank_of(int l, uint32_t seconds, uint32_t cheats);   /* the rank this would get, 0 = not on the list */
 int  add_score(int l, uint32_t seconds, uint32_t cheats); /* returns the place in best[], -1 = not on the list */
+void merge_scores(const struct high_score *other);       /* PLACES of them */
 int  sorted(int l, uint8_t *place);   /* the places of a layout, best first; returns how many (up to 10) */
 #endif

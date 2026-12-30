@@ -4,12 +4,13 @@
 
 Mahjongg solitaire for the **Atari Jaguar**, modeled after [KMahjongg](https://apps.kde.org/kmahjongg/) of the KDE project.
 
-**Download:** [JagJongg 1.0](https://github.com/dowdle/jagjongg/releases/tag/v1.0), the finished game, or
+**Download:** [JagJongg 1.1](https://github.com/dowdle/jagjongg/releases/tag/v1.1), the current version,
+[JagJongg 1.0](https://github.com/dowdle/jagjongg/releases/tag/v1.0), the first release, or
 [all 17 earlier builds](https://github.com/dowdle/jagjongg/releases/tag/development-builds), to see how it developed from the first test on.
 
 - 71 boards, all on one screen, with a magnifier. Every deal can be won.
 - Hints, undo, mixing, a pause, and the board seen from all four corners
-- High scores for each board, saved in the cartridge
+- High scores for each board, saved in the cartridge, and on the memory card of a GameDrive
 - A game for two, against the clock
 - A tutorial of seven lessons that you play
 - Four tile sets, 21 backgrounds, four tunes
@@ -32,7 +33,7 @@ The [demo video on YouTube](https://www.youtube.com/watch?v=PL1pukjFc78) shows a
 
 ## Play it
 
-Download [`release/jagjongg-1.0.j64`](release/jagjongg-1.0.j64), a cartridge image of 4 MB, and use it with
+Download [`release/jagjongg-1.1.j64`](release/jagjongg-1.1.j64), a cartridge image of 4 MB, and use it with
 
 - a real Jaguar and a flash cartridge that takes 4 MB games, such as the GameDrive,
 - a MiSTer with the Jaguar core, or
@@ -56,7 +57,17 @@ the MiSTer writes the saved scores to its card.
 Want to see how the game developed? All 17 [development builds](https://github.com/dowdle/jagjongg/releases/tag/development-builds), from
 the first test to the last release candidate, can be downloaded, with a list of what was new in each and which bugs it had.
 
+## What is new
+
+**1.1**
+- With a GameDrive (firmware 1.11 or newer), scores and settings are also kept in a file on its memory card, `JAGJONGG.SAV`. Scores already in the
+  save chip are taken over.
+- The default tile set is drawn anew: clearer numbers, characters and circles
+- The same program as in [OverDrive](https://github.com/dowdle/overdrive) 1.0.2, a cartridge with this and two more games
+
 ## Documentation
+
+The instructions and the manual were written for version 1.0; the game is played the same way.
 
 - [Instructions](release/jagjongg-instructions.pdf)
 - [Game manual](release/jagjongg-manual.pdf), a booklet in the style of the 1990s
@@ -75,7 +86,7 @@ variable `JAGTOOLS` pointing there. Then:
     cd jagmahjongg
     sh build.sh cart        # makes build/jagjongg.j64
 
-The source is described in [jagmahjongg/README.md](jagmahjongg/README.md). `docs/` has the scripts that make the PDFs.
+The source is described in [jagmahjongg/README.md](jagmahjongg/README.md). `overdrive/` has the files shared with OverDrive, for saving to a memory card. `docs/` has the scripts that make the PDFs.
 
 ## How it was made
 

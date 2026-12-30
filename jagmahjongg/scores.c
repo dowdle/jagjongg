@@ -121,6 +121,20 @@ int add_score(int l, uint32_t seconds, uint32_t cheats)
     return place;
 }
 
+void merge_scores(const struct high_score *other)      /* those of the chip into those of the card: none is lost, none is there twice */
+{
+    int i, k;
+    for (i = 0; i < PLACES; i++) {
+        if (other[i].layout == FREE)
+            continue;
+        for (k = 0; k < PLACES; k++)
+            if (best[k].layout == other[i].layout && best[k].time == other[i].time && best[k].cheats == other[i].cheats)
+                break;
+        if (k == PLACES)
+            add_score(other[i].layout, other[i].time, other[i].cheats);
+    }
+}
+
 int sorted(int l, uint8_t *place)
 {
     int i, k, n = 0;

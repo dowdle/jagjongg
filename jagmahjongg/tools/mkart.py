@@ -24,6 +24,28 @@ FONT = {'1': '0110 1110 0110 0110 0110 1111', '2': '1110 0011 0011 0110 1100 111
         'S': '0111 1100 0110 0011 0011 1110', 'E': '1111 1100 1110 1100 1100 1111',
         'W': '1001 1001 1001 1111 1111 1001'}
 
+# Corner numbers and letters of the default set, 5 x 6
+FONT5 = {'1': '00110 01110 00110 00110 00110 01111', '2': '01110 11011 00011 00110 01100 11111',
+         '3': '11110 00011 01110 00011 00011 11110', '4': '00110 01110 10110 11111 00110 00110',
+         '5': '11111 11000 11110 00011 00011 11110', '6': '01110 11000 11110 11011 11011 01110',
+         '7': '11111 00011 00110 00110 01100 01100', '8': '01110 11011 01110 11011 11011 01110',
+         '9': '01110 11011 11011 01111 00011 01110', 'N': '10001 11001 11101 10111 10011 10001',
+         'S': '01111 11000 01110 00011 00011 11110', 'E': '11111 11000 11110 11000 11000 11111',
+         'W': '10001 10001 10101 10101 11111 01010'}
+# The characters 1 to 9 (9 x 7) and "ten thousand" below them (13 x 14), drawn by hand after the originals: scaled down
+# they were a blot
+NUMERAL = ('......... ......... ......... XXXXXXXXX ......... ......... .........',
+           '......... .XXXXXXX. ......... ......... ......... XXXXXXXXX .........',
+           '.XXXXXXX. ......... ......... ..XXXXX.. ......... ......... XXXXXXXXX',
+           'XXXXXXXXX X..X.X..X X..X.X..X X.X..XX.X X.......X XXXXXXXXX .........',
+           '..X.XXXXX .X....X.. XX..XXXX. .X...X.X. .X...X.X. .X..X..X. .X.XXXXXX',
+           '....X.... ....X.... XXXXXXXXX ......... ..X...X.. .X.....X. X.......X',
+           '...X..... ...X..XXX XXXXXX... ...X..... ...X..... ...X....X ...XXXXXX',
+           '...X.X... ..X..X... ..X...X.. ..X...X.. .X....X.. .X.....X. X.......X',
+           '...X..... XXXXXXX.. ...X..X.. ...X..X.. ..X...X.. .X....X.X X.....XXX')
+WAN = ('...X.....X... XXXXXXXXXXXXX ...X.....X... ..XXXXXXXXX.. ..X...X...X.. ..XXXXXXXXX.. ..X...X...X.. '
+       '..XXXXXXXXX.. ......X...... XXXXXXXXXXXXX X.....X.....X X..X..X..X..X X..XXXXXXX..X X..........XX')
+
 
 def originals():
     with tempfile.TemporaryDirectory() as d:
@@ -54,6 +76,23 @@ def shrink(im, box, size, gain=1.0):
         px.append((r, g, b, min(255, int(a * gain))))
     out.putdata(px)
     return out
+
+
+def reduce(im, box, size, gain):
+    """shrink() without its bright fringe: resize() already takes care of transparent pixels, so nothing is divided by
+    the transparency a second time."""
+    w, h = im.size
+    p = im.crop((int(box[0] * w), int(box[1] * h), int(box[2] * w), int(box[3] * h))).resize(size, Image.BOX)
+    px = []
+    for r, g, b, a in p.getdata():
+        if r > g + 40:
+            r, g, b = RED
+        elif g > r + 25:
+            r, g, b = GREEN
+        a = min(255, int(a * gain))
+        px.append((r, g, b, a if a > 40 else 0))
+    p.putdata(px)
+    return p
 
 
 def body(w, h, side):
@@ -93,6 +132,17 @@ def glyph(im, ch, x, y, col):
                 im.putpixel((x + i, y + j), col + (255,))
 
 
+def corner(im, ch, x, y, col):
+    drawn(im, FONT5[ch].replace('0', '.').replace('1', 'X'), x, y, col)
+
+
+def drawn(im, rows, x, y, col):
+    for j, row in enumerate(rows.split()):
+        for i, c in enumerate(row):
+            if c == 'X':
+                im.putpixel((x + i, y + j), col + (255,))
+
+
 def dot(im, x, y, s, col):
     d = ImageDraw.Draw(im)
     d.rectangle((x + 1, y, x + s - 2, y + s - 1), fill=col)
@@ -116,11 +166,11 @@ def small(name, src):
     kind, n = name.split('_')
     n = int(n)
     if kind == 'CHARACTER':
-        glyph(im, str(n), 2, 2, INK)
-        im.alpha_composite(shrink(src, (.21, 0, .92, .30), (10, 7), 1.7), (7, 1))
-        im.alpha_composite(shrink(src, (.05, .31, .95, 1), (16, 14), 1.6), (1, 9))
+        corner(im, str(n), 2, 1, INK)
+        drawn(im, NUMERAL[n - 1], 8, 1, INK)
+        drawn(im, WAN, 3, 9, RED)
     elif kind == 'BAMBOO':
-        glyph(im, str(n), 1, 1, INK)
+        corner(im, str(n), 1, 1, INK)
         G, R, B = GREEN, RED, BLUE
         three, two = (8, 13, 18), (8, 16)                # y of the rows: sticks 5 or 7 high
         L, M, Q = 2, 7, 12                               # x of the columns
@@ -130,25 +180,25 @@ def small(name, src):
                5: [(L, 8, 7, G), (Q, 8, 7, B), (L, 16, 7, B), (Q, 16, 7, G), (M, 12, 7, R)],
                6: [(x, y, 7, G if y == 8 else B) for y in two for x in (L, M, Q)],
                7: [(M, 2, 5, R)] + [(x, y, 7, G if x != M else B) for y in two for x in (L, M, Q)],
-               8: [(x, y, 7, G if y == 8 else B) for y in two for x in (1, 5, 10, 14)],
+               8: [(x, y, 7, G if y == 8 else B) for y in two for x in (2, 6, 10, 14)],
                9: [(x, y, 5, c) for x, c in ((L, G), (M, R), (Q, B)) for y in three]}
         if n == 1:
-            im.alpha_composite(shrink(src, (.08, 0, .95, 1), (13, 21), 1.7), (4, 2))
+            im.alpha_composite(reduce(src, (.08, 0, .95, 1), (13, 21), 1.7), (4, 2))
             ImageDraw.Draw(im).rectangle((1, 1, 5, 7), fill=IVORY)
-            glyph(im, '1', 1, 1, INK)
+            corner(im, '1', 1, 1, INK)
         for a in art.get(n, []):
             stick(im, *a)
     elif kind == 'ROD':
-        glyph(im, str(n), 1, 1, INK)
+        corner(im, str(n), 1, 1, INK)
         G, R, B = GREEN, RED, BLUE
         art = {2: [(6, 9, 5, G), (6, 17, 5, B)],
                3: [(12, 6, 5, B), (7, 12, 5, R), (2, 18, 5, G)],
                4: [(2, 9, 5, B), (11, 9, 5, G), (2, 17, 5, G), (11, 17, 5, B)],
-               5: [(1, 8, 5, B), (12, 8, 5, G), (1, 18, 5, G), (12, 18, 5, B), (7, 13, 5, R)],
-               6: [(x, y, 5, c) for x in (3, 10) for y, c in ((7, G), (12, R), (17, R))],
-               7: [(6, 1, 4, G), (9, 5, 4, G), (13, 9, 4, G)] + [(x, y, 4, R) for x in (3, 9) for y in (13, 18)],
-               8: [(x, y, 4, B) for x in (6, 12) for y in (2, 7, 12, 17)],
-               9: [(x, y, 5, c) for x in (1, 6, 11) for y, c in ((8, G), (13, R), (18, B))]}
+               5: [(2, 8, 5, B), (12, 8, 5, G), (2, 18, 5, G), (12, 18, 5, B), (7, 13, 5, R)],
+               6: [(x, y, 4, c) for x in (7, 13) for y, c in ((3, G), (10, R), (17, R))],
+               7: [(7, 1, 4, G), (10, 5, 4, G), (13, 9, 4, G)] + [(x, y, 4, R) for x in (3, 9) for y in (13, 18)],
+               8: [(x, y, 4, B) for x in (7, 13) for y in (2, 7, 12, 17)],
+               9: [(x, y, 4, c) for x in (2, 7, 12) for y, c in ((8, G), (13, R), (18, B))]}
         if n == 1:
             d = ImageDraw.Draw(im)
             d.ellipse((2, 8, 15, 21), fill=BLUE)
@@ -158,9 +208,9 @@ def small(name, src):
         for a in art.get(n, []):
             dot(im, *a)
     elif kind == 'WIND':
-        im.alpha_composite(shrink(src, (.03, .08, .97, 1), (15, 18), 1.7), (2, 5))
+        im.alpha_composite(reduce(src, (.03, .08, .97, 1), (15, 18), 1.7), (2, 5))
         ImageDraw.Draw(im).rectangle((1, 1, 6, 7), fill=IVORY)
-        glyph(im, 'NSEW'[n - 1], 1, 1, BLUE)
+        corner(im, 'NSEW'[n - 1], 1, 1, BLUE)
     elif kind == 'DRAGON':
         if n == 1:
             d = ImageDraw.Draw(im)
@@ -168,17 +218,17 @@ def small(name, src):
             d.rectangle((4, 4, 13, 19), outline=(120, 150, 220))
             d.rectangle((5, 5, 12, 18), outline=BLUE)
         else:
-            im.alpha_composite(shrink(src, (.05, .05, .95, .95), (16, 20), 1.6), (1, 2))
+            im.alpha_composite(reduce(src, (.05, .05, .95, .95), (16, 20), 1.6), (1, 2))
     else:                                                # one background colour for each matching group
         tint = (255, 222, 226) if kind == 'FLOWER' else (214, 236, 255)
         d = ImageDraw.Draw(im)
         d.rectangle((1, 1, 17, 23), fill=tint)
-        im.alpha_composite(shrink(src, (.03, .0, .97, 1), (16, 21), 1.5), (1, 2))
+        im.alpha_composite(reduce(src, (.03, .0, .97, 1), (16, 21), 1.5), (1, 2))
         x = 12 if kind == 'FLOWER' else 1
         d.rectangle((x - (kind == 'FLOWER'), 1, x + 4, 7), fill=tint)
         if kind == 'SEASON':
             d.rectangle((11, 1, 16, 6), fill=tint)
-        glyph(im, str(n), x, 1, INK)
+        corner(im, str(n), x, 1, INK)
     return im
 
 

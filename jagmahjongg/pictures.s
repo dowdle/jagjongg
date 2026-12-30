@@ -19,12 +19,6 @@ _banner_pix:
 banner_pix:
 	.incbin "build/banner.bin"
 	.phrase
-	.globl _logo_pix
-	.globl logo_pix
-_logo_pix:
-logo_pix:
-	.incbin "build/logo.bin"
-	.phrase
 	.globl _stars_pix
 	.globl stars_pix
 _stars_pix:

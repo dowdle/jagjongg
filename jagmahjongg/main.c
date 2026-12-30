@@ -14,9 +14,12 @@
 #include "extras.h"
 #include "mouse.h"
 #include "sounds.h"
+#include "../overdrive/collection.h"
+#include "../overdrive/save.h"
 
 extern const uint8_t lens_pix[];      /* pictures.s: 42 pictures of 40 x 52 rgb16 */
-extern const uint8_t banner_pix[], logo_pix[];     /* 240 x 56, 240 x 60 */
+extern const uint8_t banner_pix[];    /* 240 x 56 */
+static const uint8_t *logo_pix;       /* 240 x 60, behind the tunes; 0: a program without its cartridge */
 extern const uint8_t t_head_pix[], t_head2_pix[], t_front_pix[], t_front2_pix[], t_hind_pix[], t_hind2_pix[],
     t_tail_pix[], stars_pix[], cart_pix[],        /* the turtle of the title screen */
     claude_pix[], dowdle_pix[];       /* the makers: 36 x 24, 44 x 44 */
@@ -223,7 +226,10 @@ static void tune_tick(void)           /* once per field from tick() */
 
 /* ---- pointer and buttons ---- */
 #define RESET (JC_PAD_STAR | JC_PAD_HASH)
-static int reset_wanted;
+static int reset_wanted, at_title;
+static int chip_busy(void);
+static void card_tick(void);
+static void load_settings(void);
 static uint32_t held, pending;        /* pending: pressed since the last keys() */
 static int buttons_held, click_x, click_y, ticked, run;
 static int fx = 160 * 16, fy = 120 * 16;                               /* the pointer in 1/16 pixels */
@@ -281,6 +287,9 @@ static void tick(void)
     held = now;
     if ((held & RESET) == RESET)
         reset_wanted = 1;
+    card_tick();
+    if (collection_tick(COLLECTION_HELD(jc_pad(0)) | COLLECTION_HELD(pad2()), !chip_busy()))
+        reset_wanted = 1;                              /* first the save chip, then the menu of a collection */
     dx = (now & JC_PAD_RIGHT ? 1 : 0) - (now & JC_PAD_LEFT ? 1 : 0);
     dy = (now & JC_PAD_DOWN ? 1 : 0) - (now & JC_PAD_UP ? 1 : 0);
     if (dx || dy) {                   /* a tap is one or two pixels, a held D-pad gets faster */
@@ -347,7 +356,6 @@ static uint32_t keys(void)            /* waits for the next field; the buttons p
 /* ---- drawing ---- */
 int  mark_place(void);                /* reset.s: like setjmp, returns 0; go_back() makes it return 1 */
 void go_back(void);
-static int at_title;
 static void reset_check(void)         /* * and # together lead to the title, as in other Jaguar games */
 {
     if (reset_wanted && !at_title)
@@ -433,6 +441,8 @@ static void load_extras(void)         /* once at the start; a program without it
         copy_data(to, tune_from[i], tune_longs[i]);
         to += tune_longs[i] * 4;
     }
+    copy_data(to, LOGO_AT, LOGO_LONGS);
+    logo_pix = (const uint8_t *)to;
     if (tile_set)
         load_set();
 }
@@ -525,20 +535,61 @@ static char *addtime(char *p, uint32_t seconds)                        /* 3:07 *
 
 /* ---- the words of the save chip, for scores.c ---- */
 static uint32_t saved_at;             /* field of the last change, 0 = long ago */
-uint32_t chip_get(uint32_t w) { return jc_gpu_call(JC_GPU_ee_get, w) & 0xFFFF; }
+/* With a GameDrive the same 64 words are also a file on the card, which then counts; the chip gets every change too. */
+#define SAVE_FILE "/JAGJONGG.SAV"
+#define SAVE_ID 0x4A01u
+static uint16_t word_[64];
+static int on_card;
+static uint32_t card_at;              /* field of the last change that is not on the card yet, 0 = none */
+uint32_t chip_get(uint32_t w) { return on_card ? word_[w & 63] : jc_gpu_call(JC_GPU_ee_get, w) & 0xFFFF; }
 void chip_put(uint32_t w, uint32_t v)
 {
     v &= 0xFFFF;
-    if (chip_get(w) != v) {
+    if (on_card && word_[w & 63] != v) {
+        word_[w & 63] = (uint16_t)v;
+        saved_at = card_at = jc_fields() | 1;
+    }
+    if ((jc_gpu_call(JC_GPU_ee_get, w) & 0xFFFF) != v) {
         jc_gpu_call(JC_GPU_ee_put, w, v);
         saved_at = jc_fields() | 1;
     }
+}
+static void card_tick(void)           /* when no more changes come for a moment, all of them at once */
+{
+    if (card_at && jc_fields() - card_at > 10) {
+        card_at = 0;
+        save_store(SAVE_FILE, SAVE_ID, word_, sizeof word_);
+    }
+}
+static void load_all(void)
+{
+    static struct high_score chip[PLACES];
+    uint32_t w;
+    int i, found;
+    load_scores();
+    save_begin(1);
+    if (save_place == SAVE_ON_CARD) {
+        for (i = 0; i < PLACES; i++)
+            chip[i] = best[i];
+        for (w = 0; w < 64; w++)      /* no file yet: it begins with what the chip knows */
+            word_[w] = (uint16_t)chip_get(w);
+        found = save_load(SAVE_FILE, SAVE_ID, word_, sizeof word_);
+        on_card = 1;
+        if (found) {
+            load_scores();
+            merge_scores(chip);
+            for (w = 0; w < 64; w++)
+                chip_put(w, word_[w]);
+        } else
+            card_at = jc_fields() | 1;
+    }
+    load_settings();
 }
 
 static int chip_busy(void)            /* 64 words, then: Tom's request, words still to write */
 {
     volatile uint32_t *ee = (volatile uint32_t *)JC_DRAM_jc_eep;
-    return ee[64] || ee[65];
+    return ee[64] || ee[65] || card_at;
 }
 
 static int saving(void)               /* "Saving" is to be seen for a moment, also when the chip is quicker */
@@ -561,7 +612,7 @@ static int chip_right(void)           /* reads the chip again: does it hold what
             right = 0;
             ee[i] = want[i];
         }
-    return right;
+    return on_card ? !save_bad : right;
 }
 
 /* ---- settings in the cartridge's save chip: word 0 the settings, word 1 a check word ---- */
@@ -818,7 +869,7 @@ static void deal_layout(void)         /* the layout "playing" */
     center(layouts[playing].name, 108, YELLOW);
     center("Dealing...", 124, WHITE);
     if (saving())
-        center("Saving to the cartridge...", 216, RED);
+        center(on_card ? "Saving to the card..." : "Saving to the cartridge...", 216, RED);
     show();
     load_layout(playing);
     place_board();
@@ -1208,9 +1259,12 @@ static void turtle(int frame, const uint8_t *face, int gleam)         /* gleam: 
 static void title_words(void)
 {
     int i;
-    pic(logo_pix, 240, 60, 40, 10);
+    if (logo_pix)
+        pic(logo_pix, 240, 60, 40, 10);
     for (i = 0; i < TITLE_MENU; i++)
         print(title_menu[i].text, title_menu[i].x, title_menu[i].y, WHITE);
+    if (in_collection())
+        print("Hold *#: menu", 12, MENU_Y + 13, WHITE);
 }
 
 static void title_picture(int frame, const uint8_t *face)
@@ -1602,7 +1656,7 @@ static void choose_ground(void)
             print(set_name[i], set_x[i], SET_Y, i == tile_set ? YELLOW : extras || !i ? WHITE : GREY);
         center("Click one to see it.   B  go back", 206, WHITE);
         if (saving())
-            center("Saving to the cartridge...", 218, WHITE);
+            center(on_card ? "Saving to the card..." : "Saving to the cartridge...", 218, WHITE);
         show();
         i = saving();
         do {
@@ -1677,7 +1731,7 @@ static void options_screen(void)
         center("Click a line to change it.   B  go back", 209, WHITE);
         save_seen = saving();
         if (save_seen)
-            center("Saving to the cartridge...", 223, RED);
+            center(on_card ? "Saving to the card..." : "Saving to the cartridge...", 223, RED);
         show();
         do
             k = keys();
@@ -1833,7 +1887,7 @@ static void saving_screen(void)       /* until the chip has it; then it is read 
     for (wait = 0; wait < 2; wait++) {
         felt(0);
         pic(cart_pix, 48, 40, 136, 62);
-        center(!wait ? "Saving to the cartridge..." : chip_right() ? "Saved." : "The cartridge has not kept it!", 116,
+        center(!wait ? on_card ? "Saving to the card..." : "Saving to the cartridge..." : chip_right() ? "Saved." : on_card ? "The card has not kept it!" : "The cartridge has not kept it!", 116,
                wait ? WHITE : RED);
         if (!wait)
             center("Please do not switch the Jaguar off.", 132, WHITE);
@@ -2459,8 +2513,7 @@ int main(void)
 {
     uint32_t k;
     jc_init();
-    load_settings();
-    load_scores();
+    load_all();
     load_extras();
     for (k = 0; k < 64; k++)          /* not the same boards each time the power comes on */
         rng = rng * 31 + chip_get((int)k);

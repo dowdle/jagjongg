@@ -21,6 +21,8 @@ from pathlib import Path
 LANG = 'c'
 NAME = 'jagjongg'
 P = Path(__file__).resolve().parent
+# files on a GameDrive's card, for tests (FAKE_CARD=1) a pretended one
+CARD = [P.parent / "overdrive" / f for f in ("save.c", "tools/fakecard.c" if os.environ.get("FAKE_CARD") else "gamedrive.c", "gdcall.s")]
 B = P / "build"
 
 
@@ -39,8 +41,10 @@ def find_tools():
 
 TOOLS = find_tools()
 # jagc 20261224-0930: a small static function that returns "array + argument * size", inlined twice in one function, gives
-# the first result twice (budfolk-bugs.md, 6). Without this optimization the code is right.
+# the first result twice. Without this optimization the code is right.
 os.environ["JAGC_NOXIDX"] = "1"
+os.environ["JAGTOOLS"] = str(TOOLS)
+os.environ["JAGCC"] = str(P.parent / "overdrive/tools/jagcc")      # the video signal stays on
 
 
 def tool(name, need=True):
@@ -114,6 +118,10 @@ def extras():
     h.append("#define SET_AT " + ", ".join(f"0x{a:X}u" for a in sets))
     h.append("#define TUNE_AT " + ", ".join(f"0x{a:X}u" for a, _ in tunes))
     h.append("#define TUNE_LONGS " + ", ".join(str(n) for _, n in tunes))
+    data += bytes(-len(data) % 16)                     # the title's logo: only needed there, the program has no room for it
+    logo = (B / "logo.bin").read_bytes()
+    h.append(f"#define LOGO_AT 0x{EXTRAS + len(data):X}u\n#define LOGO_LONGS {len(logo) // 4}")
+    data += logo
     (B / "extras.bin").write_bytes(data)
     (B / "extras.h").write_text("\n".join(h) + "\n")
 
@@ -136,9 +144,9 @@ def cartridge(cof):
 
 def build(cart=False):
     assets()
-    extras()
     for n in ("lens", "tiles", "banner", "logo", "stars", "t_head", "t_head2", "t_front", "t_front2", "t_hind", "t_hind2", "t_tail", "claude", "dowdle", "cart"):
         py("jagimg.py", P / f"art/{n}.png", "--format", "rgb16", "--lang", "bin", "--out", B / f"{n}.bin")
+    extras()
     for f in (P / "sounds").glob("*.wav"):             # 16-bit WAV -> one big-endian longword per sample
         with wave.open(str(f), "rb") as w:
             s = struct.unpack(f"<{w.getnframes()}h", w.readframes(w.getnframes()))
@@ -150,7 +158,13 @@ def build(cart=False):
     if LANG == "jc":
         py("jcbuild.py", P / "game.jc", "--out", B, *extra)
     else:
-        py("cbuild.py", P / "main.c", P / "game.c", P / "mouse.c", P / "layouts.c", P / "lessons.c", P / "scores.c", P / "ground.c", P / "pictures.s", P / "reset.s", P / "sounds.s", P / "gfx.jc", "--out", B, "--name", NAME, *extra)
+        py("cbuild.py", P / "main.c", P / "game.c", P / "mouse.c", P / "layouts.c", P / "lessons.c", P / "scores.c", *CARD, P / "ground.c", P / "pictures.s", P / "reset.s", P / "sounds.s", P / "gfx.jc", "--out", B, "--name", NAME, *extra)
+    c = (B / (NAME + ".cof")).read_bytes()             # text, data, bss; nothing else warns when they reach the screen
+    end = 0x4000 + sum(int.from_bytes(c[i:i + 4], "big") for i in (24, 28, 32))
+    print(f"memory: up to ${end:X}, {(0x100000 - end) // 1024} KB free below the screen")
+    if end > 0x100000 - 1024:
+        (B / (NAME + ".cof")).unlink()
+        sys.exit("ERROR: the program is too large, it would run into the screen at $100000")
     if cart and LANG == "c":
         cartridge(B / (NAME + ".cof"))
     return B / ((NAME if LANG == "c" else "game") + ".cof")

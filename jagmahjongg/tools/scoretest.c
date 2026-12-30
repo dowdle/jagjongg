@@ -54,6 +54,27 @@ int main(void)
             CHECK(!memcmp(keep, chip, sizeof chip));
         }
     }
+    for (run = 0; run < 3000; run++) {        /* the lists of card and chip put together */
+        static struct high_score a[PLACES], b[PLACES];
+        int na = rand() % 45, nb = rand() % 45, boards = 1 + rand() % 12, k, m, n = 0, room;
+        for (m = 0; m < 2; m++) {
+            for (i = 0; i < 64; i++) chip[i] = 0xFFFF;
+            load_scores();
+            if (m) for (k = 0; k < PLACES; k++) if (a[k].layout != FREE && rand() & 1) add_score(a[k].layout, a[k].time, a[k].cheats);     /* partly the same */
+            for (i = 0; i < (m ? nb : na); i++) add_score(rand() % boards, 20 + rand() % 900, rand() % 3);
+            memcpy(m ? b : a, best, sizeof best);
+        }
+        merge_scores(a);
+        for (k = 0; k < PLACES; k++) for (i = 0; i < k; i++) if (memcmp(&best[i], &best[k], sizeof *best) == 0) CHECK(best[k].layout == FREE || !memcmp(&b[i], &b[k], sizeof *b));
+        for (k = room = 0; k < PLACES; k++) room += best[k].layout == FREE;
+        for (k = 0; k < 2 * PLACES; k++) {      /* with room left, only what is not among the ten best is missing */
+            struct high_score *o = k < PLACES ? &a[k] : &b[k - PLACES];
+            if (o->layout == FREE) continue;
+            for (i = 0; i < PLACES && memcmp(&best[i], o, sizeof *o); i++) ;
+            if (i == PLACES) { uint8_t p[PER_BOARD]; n = sorted(o->layout, p); if (room) CHECK(n == PER_BOARD && score_of(o->layout, best[p[9]].time, best[p[9]].cheats) >= score_of(o->layout, o->time, o->cheats)); }
+        }
+        memcpy(b, best, sizeof b); load_scores(); CHECK(!memcmp(b, best, sizeof b));
+    }
     printf("high scores: points, ranks, limits and the chip right in 400 random histories\n");
     return 0;
 }
